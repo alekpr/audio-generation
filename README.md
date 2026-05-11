@@ -43,6 +43,33 @@ audio-generation/
 
 Install these tools before running the project.
 
+#### Recommended Versions
+
+- Node.js: 20.x LTS
+- npm: 10+
+- MongoDB Community: 7.x or 8.x
+- FFmpeg: 6.x+
+
+#### 0) Quick Preflight Check (before installation)
+
+Run these commands first. If command not found appears, install that software from steps below.
+
+macOS/Linux:
+```bash
+node -v
+npm -v
+mongod --version
+ffmpeg -version
+```
+
+Windows (PowerShell):
+```powershell
+node -v
+npm -v
+mongod --version
+ffmpeg -version
+```
+
 1. **Node.js 18+ and npm**
 
 macOS (Homebrew):
@@ -67,6 +94,14 @@ node -v
 npm -v
 ```
 
+If your Debian/Ubuntu Node.js version is too old, install Node 20 LTS via NodeSource.
+
+```bash
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt install -y nodejs
+node -v
+```
+
 2. **MongoDB Community Server** (if you are not using MongoDB Atlas)
 
 macOS (Homebrew):
@@ -82,12 +117,24 @@ winget install MongoDB.Server
 ```
 Then start MongoDB from Windows Services.
 
+Windows service commands (PowerShell as Administrator):
+```powershell
+Get-Service MongoDB
+Start-Service MongoDB
+Set-Service -Name MongoDB -StartupType Automatic
+```
+
 Ubuntu/Debian:
 ```bash
 sudo apt update
 sudo apt install -y mongodb
 sudo systemctl enable mongodb
 sudo systemctl start mongodb
+```
+
+Verify MongoDB is ready:
+```bash
+mongosh --eval "db.runCommand({ ping: 1 })"
 ```
 
 3. **FFmpeg** (required for audio duration probing and WAV → MP3 conversion)
@@ -117,6 +164,37 @@ Ubuntu/Debian:
 sudo apt update
 sudo apt install -y ffmpeg
 which ffmpeg
+```
+
+If `ffmpeg` works in current shell but not in app startup, restart your terminal/editor to refresh PATH.
+
+#### 4) Configure PATH (mainly Windows)
+
+If `where ffmpeg` or `where mongod` does not return a path after installation:
+
+1. Open System Properties → Advanced → Environment Variables.
+2. Edit `Path` (System variables).
+3. Add software `bin` directories.
+4. Reopen terminal and verify again.
+
+Common Windows paths:
+- FFmpeg: `C:\ffmpeg\bin` or `C:\Program Files\ffmpeg\bin`
+- MongoDB: `C:\Program Files\MongoDB\Server\8.0\bin`
+
+#### 5) Final External Software Verification
+
+Before installing project libraries, confirm all tools are available:
+
+```bash
+node -v
+npm -v
+ffmpeg -version
+```
+
+For local MongoDB setup (non-Atlas):
+```bash
+mongod --version
+mongosh --eval "db.runCommand({ ping: 1 })"
 ```
 
 ### Installation
