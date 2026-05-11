@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+*.log
+audio-files/
+temp/
+.DS_Store
