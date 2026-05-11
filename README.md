@@ -39,15 +39,95 @@ audio-generation/
 - MongoDB (local or Atlas)
 - FFmpeg installed on your system
 
+### Install External Software
+
+Install these tools before running the project.
+
+1. **Node.js 18+ and npm**
+
+macOS (Homebrew):
+```bash
+brew install node@20
+node -v
+npm -v
+```
+
+Windows (winget):
+```powershell
+winget install OpenJS.NodeJS.LTS
+node -v
+npm -v
+```
+
+Ubuntu/Debian:
+```bash
+sudo apt update
+sudo apt install -y nodejs npm
+node -v
+npm -v
+```
+
+2. **MongoDB Community Server** (if you are not using MongoDB Atlas)
+
+macOS (Homebrew):
+```bash
+brew tap mongodb/brew
+brew install mongodb-community@8.0
+brew services start mongodb-community@8.0
+```
+
+Windows (winget):
+```powershell
+winget install MongoDB.Server
+```
+Then start MongoDB from Windows Services.
+
+Ubuntu/Debian:
+```bash
+sudo apt update
+sudo apt install -y mongodb
+sudo systemctl enable mongodb
+sudo systemctl start mongodb
+```
+
+3. **FFmpeg** (required for audio duration probing and WAV → MP3 conversion)
+
+macOS (Homebrew):
+```bash
+brew install ffmpeg
+which ffmpeg
+```
+
+Windows (choose one):
+
+- winget:
+```powershell
+winget install Gyan.FFmpeg
+where ffmpeg
+```
+
+- Chocolatey:
+```powershell
+choco install ffmpeg
+where ffmpeg
+```
+
+Ubuntu/Debian:
+```bash
+sudo apt update
+sudo apt install -y ffmpeg
+which ffmpeg
+```
+
 ### Installation
 
-1. **Install backend dependencies**:
+1. **Install project libraries (backend)**:
 ```bash
 cd server
 npm install
 ```
 
-2. **Install frontend dependencies**:
+2. **Install project libraries (frontend)**:
 ```bash
 cd client
 npm install
@@ -63,10 +143,26 @@ cp .env.example .env
 # - MONGODB_URI
 ```
 
-4. **Verify FFmpeg path**:
+4. **Set FFmpeg path in `.env`**:
+
+macOS/Linux example:
 ```bash
 which ffmpeg
-# Update FFMPEG_PATH in .env if needed
+# Example output: /opt/homebrew/bin/ffmpeg or /usr/bin/ffmpeg
+```
+
+Windows example:
+```powershell
+where ffmpeg
+# Example output: C:\ffmpeg\bin\ffmpeg.exe
+```
+
+Update `FFMPEG_PATH` in `server/.env` to the full path returned by `which` or `where`.
+
+5. **Optional quick install from project root**:
+```bash
+cd server && npm install
+cd ../client && npm install
 ```
 
 ### Running the Application
@@ -84,6 +180,17 @@ cd client
 npm run dev
 ```
 Frontend will run on http://localhost:5173
+
+**Windows shortcut (`run-dev.bat`)**:
+
+From project root, double-click `run-dev.bat` or run:
+```powershell
+./run-dev.bat
+```
+
+It opens 2 separate terminal windows:
+- Server: `npm run dev` in `server`
+- Client: `npm run dev` in `client`
 
 ### Verify Installation
 
@@ -124,6 +231,81 @@ Expected: `{"status":"ok","timestamp":"...","environment":"development"}`
 - **Voice Customization**: 30 prebuilt Gemini voices + custom voice presets
 - **Job History**: Every generation saved with full config for replay
 - **Multi-speaker Support**: Up to 2 named speakers with independent settings
+
+## Troubleshooting
+
+### ffmpeg not found
+
+Symptoms:
+- Server startup fails with ffmpeg path errors
+- Audio duration/conversion steps fail
+
+Fix steps:
+1. Confirm ffmpeg is installed.
+
+macOS/Linux:
+```bash
+which ffmpeg
+```
+
+Windows:
+```powershell
+where ffmpeg
+```
+
+2. Update `FFMPEG_PATH` in `server/.env` with the full executable path.
+
+Examples:
+- macOS (Apple Silicon): `/opt/homebrew/bin/ffmpeg`
+- Linux: `/usr/bin/ffmpeg`
+- Windows: `C:\ffmpeg\bin\ffmpeg.exe`
+
+3. Restart backend server after updating `.env`.
+
+### MongoDB connection failed
+
+Symptoms:
+- Backend exits during startup
+- Error mentions connection refused, timeout, or authentication failed
+
+Fix steps:
+1. Check `MONGODB_URI` in `server/.env`.
+
+Local default example:
+```env
+MONGODB_URI=mongodb://localhost:27017/gemini-tts
+```
+
+2. Ensure MongoDB service is running.
+
+macOS (Homebrew):
+```bash
+brew services list | grep mongodb
+brew services start mongodb-community@8.0
+```
+
+Windows (PowerShell):
+```powershell
+Get-Service *mongo*
+Start-Service MongoDB
+```
+
+Linux:
+```bash
+sudo systemctl status mongodb
+sudo systemctl start mongodb
+```
+
+3. If using MongoDB Atlas, verify:
+- Username/password in URI are correct
+- Your current IP is allowlisted in Network Access
+- Cluster is online
+
+4. Restart backend server and retry:
+```bash
+cd server
+npm run dev
+```
 
 ## Next Steps
 
